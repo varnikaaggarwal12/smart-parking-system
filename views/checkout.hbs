@@ -1,0 +1,573 @@
+<div class="checkout-page">
+
+    <!-- Background Glow -->
+    <div class="bg-circle one"></div>
+    <div class="bg-circle two"></div>
+
+    <div class="checkout-container">
+
+        <!-- LEFT SIDE -->
+        <div class="left-panel">
+
+            <div class="brand">
+                <h1>🚗 Smart Parking</h1>
+                <p>Fast • Secure • Smart Navigation</p>
+            </div>
+
+            <div class="features">
+
+                <div class="feature-card">
+                    <span>🅿️</span>
+                    <div>
+                        <h3>Reserved Slot</h3>
+                        <p>{{slotNumber}}</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span>⏱️</span>
+                    <div>
+                        <h3>Entry Time</h3>
+                        <p>{{entry}}</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span>⌛</span>
+                    <div>
+                        <h3>Exit Time</h3>
+                        <p>{{exit}}</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="payment-card">
+
+            <div class="payment-top">
+                <h2>Complete Payment</h2>
+                <p>Secure payment powered by Razorpay</p>
+            </div>
+
+            <div class="amount-box">
+                <small>Total Amount</small>
+                <h1>₹10</h1>
+            </div>
+
+            <div class="payment-info">
+
+                <div class="info-row">
+                    <span>🚗 Slot</span>
+                    <strong>{{slotNumber}}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>📅 Booking Date</span>
+                    <strong id="currentDate"></strong>
+                </div>
+
+                <div class="info-row">
+                    <span>💳 Payment Mode</span>
+                    <strong>Online</strong>
+                </div>
+
+            </div>
+
+            <button onclick="payNow()" class="pay-btn">
+                🔐 Pay Securely
+            </button>
+
+            <div class="secure-box">
+                🔒 Your payment is encrypted and secure
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.getElementById("currentDate").innerText =
+    new Date().toLocaleDateString();
+
+/* PAYMENT */
+async function payNow() {
+
+    try {
+
+        const res = await fetch("/create-order", {
+            method: "POST"
+        });
+
+        const order = await res.json();
+
+        const options = {
+
+            key: "rzp_test_SjFnL6yoWyBlRD",
+            amount: order.amount,
+            currency: "INR",
+            order_id: order.id,
+
+            name: "Smart Parking",
+            description: "Slot Booking Payment",
+
+            prefill: {
+                name: "{{name}}",
+                contact: "{{phone}}"
+            },
+
+            theme: {
+                color: "#4f46e5"
+            },
+
+            handler: async function (response) {
+
+                const verify = await fetch("/verify-payment", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        ...response,
+
+                        slotId: "{{slot._id}}",
+                        entry: "{{entry}}",
+                        exit: "{{exit}}",
+                        name: "{{name}}",
+                        phone: "{{phone}}",
+                        aadhaar: "{{aadhaar}}",
+                        email: "{{email}}",
+                    })
+                });
+
+                const result = await verify.json();
+
+                if (result.success) {
+
+                    showSuccessPopup();
+
+                    setTimeout(() => {
+                        window.location.href = "/";
+                    }, 2000);
+
+                } else {
+
+                    showErrorPopup();
+                }
+            }
+        };
+
+        new Razorpay(options).open();
+
+    } catch (err) {
+
+        console.log(err);
+
+        showErrorPopup();
+    }
+}
+
+/* SUCCESS POPUP */
+function showSuccessPopup() {
+
+    const popup = document.createElement("div");
+
+    popup.className = "payment-popup";
+
+    popup.innerHTML = `
+        <div class="popup-box success">
+            <div class="icon">✅</div>
+            <h2>Payment Successful</h2>
+            <p>Your parking slot has been booked successfully.</p>
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+}
+
+/* ERROR POPUP */
+function showErrorPopup() {
+
+    const popup = document.createElement("div");
+
+    popup.className = "payment-popup";
+
+    popup.innerHTML = `
+        <div class="popup-box error">
+            <div class="icon">❌</div>
+            <h2>Payment Failed</h2>
+            <p>Something went wrong while processing payment.</p>
+
+            <button onclick="this.parentElement.parentElement.remove()">
+                Try Again
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(popup);
+}
+</script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Segoe UI',sans-serif;
+
+    background:
+    linear-gradient(
+    135deg,
+    #0f172a,
+    #1e1b4b,
+    #312e81
+    );
+
+    min-height:100vh;
+    overflow-x:hidden;
+    color:white;
+}
+
+/* PAGE */
+.checkout-page{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+/* BACKGROUND GLOW */
+.bg-circle{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(100px);
+    opacity:0.4;
+}
+
+.bg-circle.one{
+    width:300px;
+    height:300px;
+    background:#6366f1;
+    top:10%;
+    left:10%;
+}
+
+.bg-circle.two{
+    width:350px;
+    height:350px;
+    background:#9333ea;
+    bottom:10%;
+    right:10%;
+}
+
+/* CONTAINER */
+.checkout-container{
+
+    width:100%;
+    max-width:1150px;
+
+    display:grid;
+    grid-template-columns:1fr 420px;
+
+    gap:40px;
+    align-items:center;
+}
+
+/* LEFT PANEL */
+.left-panel{
+    z-index:2;
+}
+
+.brand h1{
+    font-size:62px;
+    margin-bottom:12px;
+
+    background:linear-gradient(
+    90deg,
+    #60a5fa,
+    #c084fc
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.brand p{
+    font-size:20px;
+    color:#cbd5e1;
+    margin-bottom:45px;
+}
+
+/* FEATURES */
+.features{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.feature-card{
+
+    background:rgba(255,255,255,0.08);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(14px);
+
+    border-radius:24px;
+
+    padding:24px;
+
+    display:flex;
+    align-items:center;
+    gap:18px;
+
+    transition:0.3s;
+}
+
+.feature-card:hover{
+    transform:translateY(-5px);
+    background:rgba(255,255,255,0.12);
+}
+
+.feature-card span{
+    font-size:35px;
+}
+
+.feature-card h3{
+    font-size:20px;
+    margin-bottom:5px;
+}
+
+.feature-card p{
+    color:#d1d5db;
+}
+
+/* PAYMENT CARD */
+.payment-card{
+
+    background:rgba(255,255,255,0.08);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter:blur(16px);
+
+    border-radius:32px;
+
+    padding:35px;
+
+    z-index:2;
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.4);
+}
+
+.payment-top h2{
+    font-size:34px;
+    margin-bottom:10px;
+}
+
+.payment-top p{
+    color:#cbd5e1;
+    margin-bottom:30px;
+}
+
+/* AMOUNT */
+.amount-box{
+
+    background:
+    linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+    );
+
+    border-radius:24px;
+
+    padding:30px;
+    text-align:center;
+
+    margin-bottom:30px;
+}
+
+.amount-box small{
+    color:#ddd;
+    font-size:15px;
+}
+
+.amount-box h1{
+    font-size:52px;
+    margin-top:8px;
+}
+
+/* INFO */
+.payment-info{
+    margin-bottom:30px;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    padding:14px 0;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+/* BUTTON */
+.pay-btn{
+
+    width:100%;
+    padding:18px;
+
+    border:none;
+    border-radius:18px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #2563eb,
+    #7c3aed
+    );
+
+    color:white;
+
+    font-size:18px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.pay-btn:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:
+    0 12px 30px rgba(99,102,241,0.5);
+}
+
+/* SECURE */
+.secure-box{
+
+    margin-top:18px;
+
+    text-align:center;
+
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+/* POPUP */
+.payment-popup{
+
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,0.6);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    z-index:99999;
+}
+
+.popup-box{
+
+    background:white;
+
+    width:350px;
+
+    border-radius:24px;
+
+    padding:35px;
+
+    text-align:center;
+
+    animation:pop 0.3s ease;
+}
+
+.popup-box.success{
+    color:#16a34a;
+}
+
+.popup-box.error{
+    color:#dc2626;
+}
+
+.popup-box .icon{
+    font-size:60px;
+    margin-bottom:20px;
+}
+
+.popup-box h2{
+    margin-bottom:12px;
+}
+
+.popup-box p{
+    color:#555;
+    line-height:1.5;
+}
+
+.popup-box button{
+
+    margin-top:20px;
+
+    padding:12px 20px;
+
+    border:none;
+    border-radius:12px;
+
+    background:#2563eb;
+    color:white;
+
+    cursor:pointer;
+}
+
+/* ANIMATION */
+@keyframes pop{
+
+    from{
+        opacity:0;
+        transform:scale(0.7);
+    }
+
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+/* MOBILE */
+@media(max-width:900px){
+
+    .checkout-container{
+        grid-template-columns:1fr;
+    }
+
+    .brand h1{
+        font-size:42px;
+    }
+
+    .payment-card{
+        width:100%;
+    }
+}
+
+</style>

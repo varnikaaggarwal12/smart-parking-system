@@ -1,0 +1,138 @@
+<div class="app">
+
+    <div class="header glass"></div>
+        <h1>🚗 Smart Parking</h1>
+        <p>Find & Navigate to your slot instantly</p>
+    </div>
+
+    <!-- MAP -->
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+
+    <!-- SLOTS -->
+    <div class="slots-section">
+        <h2>Available Slots</h2>
+
+        <div class="slots-grid">
+            {{#each slots}}
+            <div 
+                class="slot-card {{this.status}}"
+                onclick="selectSlot('{{this._id}}','{{this.slotNumber}}',{{this.latitude}},{{this.longitude}}, this)"
+            >
+                <h3>{{this.slotNumber}}</h3>
+                <p>{{this.zone}} Zone</p>
+
+                <!-- ✅ STATUS / TIMER -->
+                {{#if this.exitTime}}
+                    <span class="booked-text">
+                        ⏳ <span class="timer" data-exit="{{this.exitTime}}" style="
+                            display: inline-block;
+                            background: #ef4444;
+                            padding: 8px 12px;
+                            border-radius: 8px;
+                            font-size: 14px;
+                            color: white;
+                            font-weight: bold;
+                            min-width: 100px;
+                            text-align: center;
+                        ">
+                            --:--
+                        </span>
+                    </span>
+                {{else}}
+                    <span class="available-text">
+                        ✅ {{this.status}}
+                    </span>
+                {{/if}}
+
+            </div>
+            {{/each}}
+        </div>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div class="booking-card glass">
+        
+        <h3>Book Slot</h3>
+
+        <form action="/book" method="POST" onsubmit="return validateForm()">
+
+    <input type="hidden" name="slotId" id="slotId">
+
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="text" name="phone" placeholder="Phone" required>
+    <input type="email" name="email" placeholder="Email Address" required>
+    
+    <input 
+type="text" 
+name="aadhaar" 
+placeholder="Enter 12-digit Aadhaar"
+maxlength="12"
+required
+>
+
+    <input type="time" name="entry" required>
+    <input type="time" name="exit" required>
+
+    <button type="submit">Book Now</button>
+
+</form>
+            
+    </div>
+
+    <!-- DISTANCE DISPLAY -->
+    <p id="distanceDisplay" style="
+        position: fixed;
+        bottom: 140px;
+        right: 25px;
+        background: white;
+        color: #333;
+        padding: 10px 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        font-weight: bold;
+        z-index: 1000;
+    ">
+        Distance: --
+    </p>
+
+    <!-- DIRECTIONS PANEL -->
+    <div id="directionsPanel" style="
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        width: 250px;
+        max-height: 300px;
+        overflow-y: auto;
+        background: white;
+        color: #333;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        font-size: 14px;
+        z-index: 1000;">
+        🧭 Directions will appear here
+    </div>
+
+    <!-- NAV BUTTON -->
+    <button class="nav-btn" onclick="startNavigation()">
+        📍 Navigate
+    </button>
+
+    <!-- STOP BUTTON -->
+    <button class="nav-btn" onclick="stopNavigation()" style="bottom:80px;background:red;">
+        🛑 Stop
+    </button>
+    {{#if aadhaarError}}
+<script>
+    window.onload = function () {
+        showValidationPopup(
+            "❌ Invalid Aadhaar",
+            "{{aadhaarError}}"
+        );
+    };
+</script>
+{{/if}}
+
+</div>

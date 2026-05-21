@@ -1,0 +1,23 @@
+{
+  "name": "college-parking",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "express": "^5.2.1",
+    "express-handlebars": "^8.0.7",
+    "hbs": "^4.2.0",
+    "leaflet": "^1.9.4",
+    "mongoose": "^9.6.2",
+    "nodemailer": "^8.0.7",
+    "razorpay": "^2.9.6",
+    "uuid": "^13.0.0"
+  }
+}
